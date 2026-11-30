@@ -174,10 +174,12 @@ def main():
     ap.add_argument("--test-fraction", type=float, default=0.0,
                     help="hold out the last fraction for out-of-sample validation (0 = no split)")
     ap.add_argument("--symbols", nargs="*", default=SYMBOLS)
+    ap.add_argument("--data-file", default=None, help="long OHLCV CSV (single-symbol runs)")
+    ap.add_argument("--sentiment-file", default=None, help="long sentiment CSV")
     ap.add_argument("--out", default="tune_result.json")
     args = ap.parse_args()
 
-    sentiment_csv = os.path.join(ROOT, "data_acquisition", "historical_sentiment.csv")
+    sentiment_csv = args.sentiment_file or os.path.join(ROOT, "data_acquisition", "historical_sentiment.csv")
     client = OfflineClient()  # no HTTP: safe on shared runner IPs
     result = {
         "generated_at": datetime.datetime.now(datetime.timezone.utc).isoformat(),
@@ -189,7 +191,7 @@ def main():
     }
 
     for symbol in args.symbols:
-        df = load_data(os.path.join(HERE, f"{symbol}_1h.csv"))
+        df = load_data(args.data_file or os.path.join(HERE, f"{symbol}_1h.csv"))
         if args.candles:
             df = df.iloc[-args.candles:]
         if args.start:
