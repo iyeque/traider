@@ -28,8 +28,8 @@ ROOT = os.path.dirname(HERE)
 sys.path.insert(0, ROOT)
 
 from data_acquisition.fetch_historical_data import (
-    fetch_newsapi_news, fetch_rss_feed, process_articles_for_sentiment,
-    aggregate_hourly_sentiment,
+    fetch_newsapi_news, fetch_rss_feed, fetch_gdelt_news,
+    process_articles_for_sentiment, aggregate_hourly_sentiment,
 )
 
 # The upstream module logs request URLs (including apiKey) on HTTP errors.
@@ -38,7 +38,14 @@ logging.getLogger("data_acquisition.fetch_historical_data").setLevel(logging.CRI
 
 SYMBOLS = ["BTCUSDT", "ETHUSDT", "SOLUSDT", "BNBUSDT"]
 KLINES_URL = "https://data-api.binance.vision/api/v3/klines"
-RSS_FEEDS = ["https://cointelegraph.com/rss", "https://www.coindesk.com/arc/outboundfeeds/rss/?outputType=xml"]
+RSS_FEEDS = [
+    "https://cointelegraph.com/rss",
+    "https://www.coindesk.com/feed/",
+    "https://bitcoinmagazine.com/feed",
+    "https://decrypt.co/feed",
+    "https://www.thenewscrypto.com/feed",
+    "https://coinjournal.net/feed/",
+]
 DEFAULT_ENV = "/mnt/c/Users/Huawei/Downloads/Traider/.env"
 
 
@@ -87,6 +94,9 @@ def refresh_sentiment(env, days=30):
         frames.append(process_articles_for_sentiment(articles, "newsapi"))
     else:
         print("[sentiment] no NEWSAPI_KEY — RSS only", flush=True)
+    gdelt = fetch_gdelt_news()
+    print(f"[sentiment] GDELT articles: {len(gdelt)} (429 → skip)", flush=True)
+    frames.append(process_articles_for_sentiment(gdelt, "gdelt"))
     for feed in RSS_FEEDS:
         entries = fetch_rss_feed(feed)
         print(f"[sentiment] RSS {feed[:40]}...: {len(entries)}", flush=True)
