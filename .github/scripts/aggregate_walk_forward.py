@@ -14,7 +14,7 @@ def main(folder, out):
     for symbol in folds[0]["symbols"]:
         rows = [f["symbols"][symbol] for f in folds if symbol in f["symbols"]]
         passed = sum(1 for r in rows if r["promotion"]["eligible"])
-        rets = [(r["oos"]["final_balance"] - 10000) / 100 for r in rows]
+        rets = [(r["oos"]["final_balance"] - 10000) / 10000 for r in rows]
         dds = [float(r["oos"]["metrics"].get("max_drawdown", 100)) for r in rows]
         lines.append(f"| {symbol} | {len(rows)} | {passed} | {passed/len(rows):.0%} | "
                      f"{sum(rets)/len(rets):+.2%} | {max(dds):.1f}% |")
