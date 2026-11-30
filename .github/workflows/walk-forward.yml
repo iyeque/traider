@@ -1,0 +1,60 @@
+name: Traider walk-forward validation
+
+# Registered from the default branch (master). Jobs check out cloudflare-agents.
+on:
+  schedule:
+    - cron: "0 3 1 * *" # monthly, 1st at 03:00 UTC
+  workflow_dispatch:
+    inputs:
+      trials:
+        description: Optuna trials per token per fold
+        required: false
+        default: "25"
+        type: string
+
+permissions:
+  contents: read
+
+jobs:
+  fold:
+    runs-on: ubuntu-latest
+    timeout-minutes: 90
+    strategy:
+      fail-fast: false
+      matrix:
+        fold: [0, 1, 2, 3, 4, 5]
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: cloudflare-agents
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          cache: pip
+      - name: Install dependencies
+        run: pip install -r requirements.txt
+      - name: Walk-forward fold ${{ matrix.fold }}
+        run: python3 backtest/walk_forward.py --fold ${{ matrix.fold }} --trials "${{ inputs.trials || '25' }}"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: walk-fold-${{ matrix.fold }}
+          path: walk_fold_${{ matrix.fold }}.json
+
+  aggregate:
+    needs: fold
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: cloudflare-agents
+      - uses: actions/download-artifact@v4
+        with:
+          pattern: walk-fold-*
+          path: artifacts
+          merge-multiple: true
+      - name: Aggregate report
+        run: python3 .github/scripts/aggregate_walk_forward.py artifacts .github/walk-forward-report.md
+      - uses: actions/upload-artifact@v4
+        with:
+          name: walk-forward-report
+          path: .github/walk-forward-report.md
