@@ -152,19 +152,19 @@ def strategy_backtest(client: Client,
                 slippage_amount = calculate_dynamic_slippage(current_position['quantity'], price, base_slippage_pct, volume_factor)
                 exit_price = price * (1 - slippage_amount) # Apply slippage on final exit
                 
-                # Apply step size and min notional checks for final exit
-                exit_quantity = format_quantity_sync(client, symbol, current_position['quantity'])
-                if float(exit_quantity) * exit_price < min_notional:
-                    logging.warning(f"Skipping final exit sell due to min notional at {timestamp}. Qty: {exit_quantity}, Price: {exit_price}")
-                    # If it can't meet min notional, assume position is stuck or closed at 0 for backtest simplicity
-                    balance = 0 # Effectively lost all capital
-                else:
-                    trade_value = float(exit_quantity) * exit_price
-                    fee = trade_value * fee_rate
-                    balance_before_trade = balance
-                    balance += (trade_value - fee)
-                    logging.debug(f"DEBUG: Global Drawdown Exit - Balance before: {balance_before_trade:.2f}, Trade value: {trade_value:.2f}, Fee: {fee:.2f}, Balance after: {balance:.2f}")
-                    trade_log.append({'type': 'global_drawdown_exit', 'price': exit_price, 'quantity': exit_quantity, 'balance': balance, 'timestamp': timestamp, 'profit_loss': (balance - starting_balance) if current_position['quantity'] == 0 else (balance - (current_position['quantity'] * current_position['entry_price']))})
+                # Sub-min-notional positions still have real market value in
+                # the live exchange (they can be sold/closed); do NOT declare
+                # total loss. Close at the actual price with fees and record
+                # the true drawdown instead.
+                exit_quantity = current_position['quantity']
+                trade_value = float(exit_quantity) * exit_price
+                fee = trade_value * fee_rate
+                balance += trade_value - fee
+                logging.warning(f"Forced sub-min-notional exit at {timestamp}: qty {exit_quantity}, price {exit_price:.6f}, value {trade_value:.4f}, fee {fee:.4f}")
+                trade_log.append({'type': 'global_drawdown_exit', 'price': exit_price, 'quantity': exit_quantity,
+                                  'balance': balance, 'timestamp': timestamp,
+                                  'profit_loss': balance - starting_balance})
+                max_drawdown = max(max_drawdown, (peak_balance - balance) / peak_balance * 100)
             
             # Calculate final profit/loss for metrics
             final_profit_loss = balance - starting_balance
@@ -176,7 +176,7 @@ def strategy_backtest(client: Client,
             avg_win = 0
             avg_loss = 0
 
-            return pd.DataFrame(trade_log), 0, {
+            return pd.DataFrame(trade_log), balance, {
                 'profit_factor': profit_factor,
                 'max_drawdown': max_drawdown,
                 'win_rate': win_rate,
