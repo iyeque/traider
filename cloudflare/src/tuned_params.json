@@ -1,0 +1,306 @@
+{
+  "generated_at": "2026-11-30T11:08:32.813778+00:00",
+  "source": "Phase 1b GitHub Action: Optuna train/OOS, guarded promotion",
+  "symbols": {
+    "BNBUSDT": {
+      "params": {
+        "atr_period": 20,
+        "atr_trend_threshold": 0.03,
+        "breakout_rr_ratio": 3.5,
+        "grid_levels": 3,
+        "grid_step_percent": 1.0,
+        "grid_profit_target_percent": 1.0,
+        "grid_invalidation_percent": 1.5,
+        "risk_per_trade_percent": 10.0,
+        "sentiment_threshold_positive": 0.1,
+        "sentiment_threshold_negative": -0.2,
+        "volume_factor": 1.659514347318404e-06,
+        "latency_seconds": 0,
+        "max_drawdown_percent": 20.0,
+        "max_trades": 50,
+        "sentiment_sizing_multiplier": 0.0,
+        "base_rsi_oversold": 39,
+        "base_rsi_overbought": 80,
+        "use_bollinger_bands": false,
+        "bb_window": 20,
+        "bb_window_dev": 2.0
+      },
+      "train": {
+        "final_balance": 10060.184602099409,
+        "trades": 38,
+        "metrics": {
+          "profit_factor": "inf",
+          "max_drawdown": 10.470260608647893,
+          "win_rate": 1.0,
+          "avg_win": 3.590934505413617,
+          "avg_loss": 0.0
+        },
+        "window": [
+          "2026-10-19 18:00:00+00:00",
+          "2026-11-19 23:00:00+00:00"
+        ],
+        "candles": 750
+      },
+      "oos": {
+        "final_balance": 10009.988043117917,
+        "trades": 8,
+        "metrics": {
+          "profit_factor": "inf",
+          "max_drawdown": 3.3383374864391184,
+          "win_rate": 1.0,
+          "avg_win": 2.830635780928258,
+          "avg_loss": 0.0
+        },
+        "window": [
+          "2026-11-20 00:00:00+00:00",
+          "2026-11-30 09:00:00+00:00"
+        ],
+        "candles": 250
+      },
+      "promotion": {
+        "eligible": true,
+        "reasons": [],
+        "oos_return_pct": 0.09988043117917186
+      },
+      "final_balance": 10009.988043117917,
+      "trades": 8,
+      "metrics": {
+        "profit_factor": "inf",
+        "max_drawdown": 3.3383374864391184,
+        "win_rate": 1.0,
+        "avg_win": 2.830635780928258,
+        "avg_loss": 0.0
+      },
+      "candles": 1000,
+      "window": [
+        "2026-10-19 18:00:00+00:00",
+        "2026-11-30 09:00:00+00:00"
+      ]
+    },
+    "BTCUSDT": {
+      "params": {
+        "atr_period": 16,
+        "atr_trend_threshold": 0.02,
+        "breakout_rr_ratio": 2.0,
+        "grid_levels": 3,
+        "grid_step_percent": 1.5,
+        "grid_profit_target_percent": 2.0,
+        "grid_invalidation_percent": 2.5,
+        "risk_per_trade_percent": 10.0,
+        "sentiment_threshold_positive": 0.2,
+        "sentiment_threshold_negative": -0.2,
+        "volume_factor": 5.726001881677463e-07,
+        "latency_seconds": 60,
+        "max_drawdown_percent": 10.0,
+        "max_trades": 0,
+        "sentiment_sizing_multiplier": 0.0,
+        "base_rsi_oversold": 28,
+        "base_rsi_overbought": 78,
+        "use_bollinger_bands": true,
+        "bb_window": 15,
+        "bb_window_dev": 1.5
+      },
+      "train": {
+        "final_balance": 10030.48730951489,
+        "trades": 8,
+        "metrics": {
+          "profit_factor": "inf",
+          "max_drawdown": 6.980145104235273,
+          "win_rate": 1.0,
+          "avg_win": 8.05809565664999,
+          "avg_loss": 0.0
+        },
+        "window": [
+          "2026-10-19 18:00:00+00:00",
+          "2026-11-19 23:00:00+00:00"
+        ],
+        "candles": 750
+      },
+      "oos": {
+        "final_balance": 10011.655275549836,
+        "trades": 4,
+        "metrics": {
+          "profit_factor": "inf",
+          "max_drawdown": 3.3382052301044554,
+          "win_rate": 1.0,
+          "avg_win": 6.161207823899314,
+          "avg_loss": 0.0
+        },
+        "window": [
+          "2026-11-20 00:00:00+00:00",
+          "2026-11-30 09:00:00+00:00"
+        ],
+        "candles": 250
+      },
+      "promotion": {
+        "eligible": true,
+        "reasons": [],
+        "oos_return_pct": 0.11655275549836006
+      },
+      "final_balance": 10011.655275549836,
+      "trades": 4,
+      "metrics": {
+        "profit_factor": "inf",
+        "max_drawdown": 3.3382052301044554,
+        "win_rate": 1.0,
+        "avg_win": 6.161207823899314,
+        "avg_loss": 0.0
+      },
+      "candles": 1000,
+      "window": [
+        "2026-10-19 18:00:00+00:00",
+        "2026-11-30 09:00:00+00:00"
+      ]
+    },
+    "ETHUSDT": {
+      "params": {
+        "atr_period": 14,
+        "atr_trend_threshold": 0.03,
+        "breakout_rr_ratio": 2.0,
+        "grid_levels": 3,
+        "grid_step_percent": 1.0,
+        "grid_profit_target_percent": 1.0,
+        "grid_invalidation_percent": 1.5,
+        "risk_per_trade_percent": 10.0,
+        "sentiment_threshold_positive": 0.2,
+        "sentiment_threshold_negative": -0.1,
+        "volume_factor": 7.715690624147811e-07,
+        "latency_seconds": 0,
+        "max_drawdown_percent": 20.0,
+        "max_trades": 100,
+        "sentiment_sizing_multiplier": 1.0,
+        "base_rsi_oversold": 32,
+        "base_rsi_overbought": 67,
+        "use_bollinger_bands": true,
+        "bb_window": 23,
+        "bb_window_dev": 2.0
+      },
+      "train": {
+        "final_balance": 10097.555015204904,
+        "trades": 82,
+        "metrics": {
+          "profit_factor": 7.488384945238954,
+          "max_drawdown": 10.470219925479363,
+          "win_rate": 0.975609756097561,
+          "avg_win": 3.269654659627281,
+          "avg_loss": 17.465206094705895
+        },
+        "window": [
+          "2026-10-19 18:00:00+00:00",
+          "2026-11-19 23:00:00+00:00"
+        ],
+        "candles": 750
+      },
+      "oos": {
+        "final_balance": 10018.736524426677,
+        "trades": 12,
+        "metrics": {
+          "profit_factor": "inf",
+          "max_drawdown": 6.676666135504601,
+          "win_rate": 1.0,
+          "avg_win": 3.53994073947872,
+          "avg_loss": 0.0
+        },
+        "window": [
+          "2026-11-20 00:00:00+00:00",
+          "2026-11-30 09:00:00+00:00"
+        ],
+        "candles": 250
+      },
+      "promotion": {
+        "eligible": true,
+        "reasons": [],
+        "oos_return_pct": 0.18736524426676623
+      },
+      "final_balance": 10018.736524426677,
+      "trades": 12,
+      "metrics": {
+        "profit_factor": "inf",
+        "max_drawdown": 6.676666135504601,
+        "win_rate": 1.0,
+        "avg_win": 3.53994073947872,
+        "avg_loss": 0.0
+      },
+      "candles": 1000,
+      "window": [
+        "2026-10-19 18:00:00+00:00",
+        "2026-11-30 09:00:00+00:00"
+      ]
+    },
+    "SOLUSDT": {
+      "params": {
+        "atr_period": 20,
+        "atr_trend_threshold": 0.03,
+        "breakout_rr_ratio": 2.0,
+        "grid_levels": 3,
+        "grid_step_percent": 1.5,
+        "grid_profit_target_percent": 1.5,
+        "grid_invalidation_percent": 2.0,
+        "risk_per_trade_percent": 10.0,
+        "sentiment_threshold_positive": 0.1,
+        "sentiment_threshold_negative": -0.1,
+        "volume_factor": 3.6036468969193666e-07,
+        "latency_seconds": 60,
+        "max_drawdown_percent": 30.0,
+        "max_trades": 0,
+        "sentiment_sizing_multiplier": 0.75,
+        "base_rsi_oversold": 35,
+        "base_rsi_overbought": 63,
+        "use_bollinger_bands": false,
+        "bb_window": 20,
+        "bb_window_dev": 2.0
+      },
+      "train": {
+        "final_balance": 10090.737622500437,
+        "trades": 38,
+        "metrics": {
+          "profit_factor": "inf",
+          "max_drawdown": 10.356481054918921,
+          "win_rate": 1.0,
+          "avg_win": 5.158457367650263,
+          "avg_loss": 0.0
+        },
+        "window": [
+          "2026-10-19 18:00:00+00:00",
+          "2026-11-19 23:00:00+00:00"
+        ],
+        "candles": 750
+      },
+      "oos": {
+        "final_balance": 10019.258739923807,
+        "trades": 10,
+        "metrics": {
+          "profit_factor": "inf",
+          "max_drawdown": 3.33834062365222,
+          "win_rate": 1.0,
+          "avg_win": 4.160471951061327,
+          "avg_loss": 0.0
+        },
+        "window": [
+          "2026-11-20 00:00:00+00:00",
+          "2026-11-30 09:00:00+00:00"
+        ],
+        "candles": 250
+      },
+      "promotion": {
+        "eligible": true,
+        "reasons": [],
+        "oos_return_pct": 0.19258739923807297
+      },
+      "final_balance": 10019.258739923807,
+      "trades": 10,
+      "metrics": {
+        "profit_factor": "inf",
+        "max_drawdown": 3.33834062365222,
+        "win_rate": 1.0,
+        "avg_win": 4.160471951061327,
+        "avg_loss": 0.0
+      },
+      "candles": 1000,
+      "window": [
+        "2026-10-19 18:00:00+00:00",
+        "2026-11-30 09:00:00+00:00"
+      ]
+    }
+  }
+}
