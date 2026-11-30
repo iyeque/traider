@@ -61,6 +61,15 @@ export class TradingAccount extends Agent<Env, AccountState> {
       const want = this.env.TRADING_MODE === "testnet" && new TestnetClient(this.env).configured;
       this.setState({ ...this.initialState, ...cur, mode: cur.mode ?? (want ? "testnet" : "demo") });
     }
+    // Adopt new tuned parameters when a promotion is merged. Without a version
+    // marker, old DOs keep the previous config forever.
+    const targetVersion = "pr4-46406339415";
+    if (this.state.configVersion !== targetVersion && this.state.ready) {
+      this.setState({
+        ...this.state, configTuned: true, configVersion: targetVersion,
+        config: { ...DEFAULT_CONFIG, ...tunedConfigFor(this.state.symbol) },
+      });
+    }
     // Recurring schedules are idempotent (one row however often the agent starts).
     await this.scheduleEvery(60, "tick");
   }

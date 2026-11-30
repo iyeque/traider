@@ -106,7 +106,8 @@ export interface AccountState {
   testnetOk: boolean | null;
   testnetError: string | null;
   realFreeUsdt: number | null;
-  configTuned: boolean;      // true once per-token Optuna params have been applied
+  configTuned: boolean;
+  configVersion?: string;      // true once per-token Optuna params have been applied
   name: string;
   symbol: string;
   config: StrategyConfig;
