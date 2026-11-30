@@ -1,7 +1,6 @@
 #!/usr/bin/env python3
 """Aggregate walk-forward fold artifacts into a markdown report."""
 import glob, json, os, sys
-import pandas as pd
 
 def main(folder, out):
     files = sorted(glob.glob(os.path.join(folder, "walk_fold_*.json")))
