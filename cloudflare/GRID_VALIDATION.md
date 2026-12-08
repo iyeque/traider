@@ -32,9 +32,7 @@ account / config? Which grid level count and params actually work?
 - grid_levels: 3 -> 1 for all symbols (validated best).
 - BNBUSDT removed (weakest: +1.2% avg, 2.3% DD).
 - BTC/ETH/SOL params re-tuned (risk 5%, per-symbol ATR/RSI).
-- Replacement for BNB NOT chosen: untuned candidates (ADA/AVAX/LINK/DOGE)
-  barely traded with BTC-proxy params (2 trades each). Must be tuned
-  before use - flagged, not assumed.
+- Replacement for BNB: **ADAUSDT chosen** (see "4th coin assessment" below).
 
 ## Minimum account
 - 1-level: min ~50 to place one trade (10% = 5 = min notional); reliable
@@ -72,3 +70,33 @@ default) - trades whenever sentiment is non-negative. Kept as tuned; flag
 if you prefer the 0.1 threshold for live conservatism.
 
 ## Config now: BTC/ETH/SOL/ADA, all 1-level
+
+## Live deployment (2026-12-08, Cloudflare Worker)
+
+Deployed `traider-cloudflare` (version e6423a92). `/api/accounts` =
+btc-demo / eth-demo / sol-demo / ada-demo (BNB removed from the set).
+All four confirmed at gridLevels=1 on configVersion `pr4-46406339415-v3-rekey`:
+
+| account | symbol | gridLevels | RSI | ATR |
+|---|---|---|---|---|
+| btc-demo | BTCUSDT | 1 | 38/64 | 18 |
+| eth-demo | ETHUSDT | 1 | 34/78 | 15 |
+| sol-demo | SOLUSDT | 1 | 24/74 | 20 |
+| ada-demo | ADAUSDT | 1 | 23/69 | 18 |
+
+**Cleanup / self-heal (v3-rekey):** early `ada-demo` and `bnb-demo` DOs were
+initialized before the ADA mapping existed, so their cached symbol was stale
+(ada-demo=BTCUSDT, bnb-demo=BNBUSDT). The v3 migration in `account.ts`
+re-derives the symbol from the account name on next wake, but ONLY when the
+account is flat and trade-free (0 trades, 0 open positions) - so it can never
+orphan open positions. Result: ada-demo re-keyed BTCUSDT -> ADAUSDT. This is
+why cleanup was possible without platform DO access.
+
+bnb-demo is NOT in ACCOUNTS (functionally retired) but its DO object still
+exists and ticks (0 trades / 0 positions - inert). Physically deleting the DO
+is platform-level only: wrangler has no DO-instance delete command (only
+`wrangler delete` removes a whole Worker), so it needs the Cloudflare
+dashboard/API if you want it gone. Leaving it inert is zero-risk.
+
+Note: resetAccount() does NOT re-derive the symbol (keeps this.state.symbol);
+the v3 migration is what fixes stale symbols.

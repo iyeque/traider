@@ -14,7 +14,7 @@ import { fetchKlines } from "./market";
 import { getLiveSentiment } from "./sentiment";
 import { TestnetClient } from "./testnet";
 
-const SYMBOLS: Record<string, string> = { btc: "BTCUSDT", eth: "ETHUSDT", sol: "SOLUSDT", bnb: "BNBUSDT" };
+const SYMBOLS: Record<string, string> = { btc: "BTCUSDT", eth: "ETHUSDT", sol: "SOLUSDT", bnb: "BNBUSDT", ada: "ADAUSDT" };
 const INITIAL_BALANCE = 1000; // BACKTEST_INITIAL_BALANCE
 
 interface PendingGrid { levels: { buyPrice: number; qty: number; tpPrice: number }[]; invalidationPrice: number; placedAt: number; }
@@ -63,11 +63,22 @@ export class TradingAccount extends Agent<Env, AccountState> {
     }
     // Adopt new tuned parameters when a promotion is merged. Without a version
     // marker, old DOs keep the previous config forever.
-    const targetVersion = "pr4-46406339415";
+    const targetVersion = "pr4-46406339415-v3-rekey";
     if (this.state.configVersion !== targetVersion && this.state.ready) {
+      // Self-heal: re-derive the symbol from the account name (e.g. a stale
+      // 'ada-demo' DO initialized before the ADA mapping existed). Only re-key
+      // when the account is flat & trade-free so we never orphan open positions.
+      const expected = SYMBOLS[(this.name || "btc-demo").split("-")[0].toLowerCase()] ?? "BTCUSDT";
+      const flatAndEmpty = (this.state.tradeCount ?? 0) === 0
+        && (this.state.openPositions?.length ?? 0) === 0;
+      const reKey = expected !== this.state.symbol && flatAndEmpty;
+      const symbol = reKey ? expected : this.state.symbol;
       this.setState({
-        ...this.state, configTuned: true, configVersion: targetVersion,
-        config: { ...DEFAULT_CONFIG, ...tunedConfigFor(this.state.symbol) },
+        ...this.state,
+        configTuned: true,
+        configVersion: targetVersion,
+        symbol,
+        config: { ...DEFAULT_CONFIG, ...tunedConfigFor(symbol) },
       });
     }
     // Recurring schedules are idempotent (one row however often the agent starts).
