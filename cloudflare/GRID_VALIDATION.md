@@ -50,3 +50,25 @@ account / config? Which grid level count and params actually work?
   used 60 trials. Treat as directional, not production-optimal.
 - Live/CLOUDFLARE demo is separate; deploy config via the worker (params
   baked at build / per-account tuned config), verify after deploy.
+
+## 4th coin assessment (2026-12-08)
+
+Tuned 1-level on each candidate (70/30 train/OOS on 2026 data), then
+verified the best params on a third window (last 15%):
+
+| candidate | 1L OOS | proxy-3L | DD | trades | 3-window check |
+|---|---|---|---|---|---|
+| ADAUSDT | +7.01% | +2.77% | 5.76% | 168 | +17.0 / +1.7 / +2.75 |
+| LINKUSDT | +5.33% | +2.15% | 6.38% | 136 | - |
+| AVAXUSDT | +3.57% | +3.52% | 7.64% | 138 | - |
+| DOGEUSDT | +2.46% | +1.34% | 6.42% | 114 | - |
+
+All four beat the BTC-proxy baseline and are stronger than current BTC/ETH
+OOS. **ADAUSDT chosen** (best OOS, lowest DD, most trades, consistent
+positive across all three windows; +4.64% on the 70/30 holdout, 182 trades).
+
+NOTE: ADA tuning set sentiment_threshold_positive=0.0 (tuned to >=0 vs 0.1
+default) - trades whenever sentiment is non-negative. Kept as tuned; flag
+if you prefer the 0.1 threshold for live conservatism.
+
+## Config now: BTC/ETH/SOL/ADA, all 1-level
