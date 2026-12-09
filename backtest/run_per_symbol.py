@@ -107,6 +107,7 @@ def run_backtest(df, client, symbol, sentiment_csv, params):
         use_bollinger_bands=params["use_bollinger_bands"],
         bb_window=params.get("bb_window", 20),
         bb_window_dev=params.get("bb_window_dev", 2.0),
+        skip_on_missing_sentiment=params.get("skip_on_missing_sentiment", False),
         sentiment_csv_file=sentiment_csv,
         symbol=symbol,
     )
