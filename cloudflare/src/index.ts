@@ -1,9 +1,13 @@
 // Worker entry: routes /agents/trading-account/:name to the TradingAccount DO,
 // serves /api/accounts, and falls through to the built React dashboard (ASSETS).
 
-import { routeAgentRequest } from "agents";
+import { routeAgentRequest, getAgentByName } from "agents";
 import type { Env } from "./env";
 import { TestnetClient, signedIntent, type OrderIntent } from "./testnet";
+import type { AccountState } from "./core/types";
+
+// The four live accounts (single source of truth for the unified dashboard).
+export const OVERVIEW_ACCOUNTS = ["btc-demo", "eth-demo", "sol-demo", "ada-demo"] as const;
 export { TradingAccount } from "./account";
 
 const ACCOUNTS = [
@@ -19,6 +23,21 @@ export default {
     const agentResponse = await routeAgentRequest(request, env);
     if (agentResponse) return agentResponse;
     if (url.pathname === "/api/accounts") return Response.json(ACCOUNTS);
+    if (url.pathname === "/api/overview") {
+      // Unified snapshot: fan out to each DO and return one payload for the SPA.
+      const results = await Promise.all(
+        OVERVIEW_ACCOUNTS.map(async (name) => {
+          try {
+            const stub: any = await getAgentByName(env.TRADING_ACCOUNT, name);
+            const state: AccountState = await stub.snapshot();
+            return { name, symbol: state.symbol, state };
+          } catch (e) {
+            return { name, symbol: null, state: null, error: String(e instanceof Error ? e.message : e).slice(0, 160) };
+          }
+        })
+      );
+      return Response.json({ accounts: results, ts: Date.now() });
+    }
     if (url.pathname === "/api/executor/intent" && request.method === "POST") {
       if (!env.EXECUTOR_TOKEN || request.headers.get("x-executor-token") !== env.EXECUTOR_TOKEN) {
         return Response.json({ error: "unauthorized" }, { status: 401 });

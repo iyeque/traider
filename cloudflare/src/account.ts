@@ -96,6 +96,10 @@ export class TradingAccount extends Agent<Env, AccountState> {
   }
 
   // ---- controls (RPC from the dashboard via useAgent stub) ----
+  @callable() async snapshot() {
+    // Lightweight read for the unified dashboard /api/overview.
+    return { ...this.state };
+  }
   @callable() async pause() { this.setState({ ...this.state, paused: true }); return this.state.paused; }
   @callable() async resume() { this.setState({ ...this.state, paused: false }); return this.state.paused; }
   @callable() async forceTick() { await this.tick(); return this.state; }
