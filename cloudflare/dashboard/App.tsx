@@ -7,7 +7,7 @@ const ACCOUNTS = [
   { name: "btc-demo", label: "BTC/USDT" },
   { name: "eth-demo", label: "ETH/USDT" },
   { name: "sol-demo", label: "SOL/USDT" },
-  { name: "bnb-demo", label: "BNB/USDT" },
+  { name: "ada-demo", label: "ADA/USDT" },
 ];
 
 export default function App() {
