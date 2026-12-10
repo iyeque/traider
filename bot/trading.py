@@ -12,6 +12,17 @@ from typing import Optional, Dict, Any
 from bot.trading_stats import LiveTradingStats
 
 def calculate_trade_size(balance: float, trade_mode: str, risk_per_trade_percent: float, current_sentiment: float, fixed_trade_amount_usdt: float = 5.0, sentiment_sizing_multiplier: float = 0.0) -> float:
+    # Guard: NaN sentiment propagates through the multiplier and would make the
+    # order quantity NaN (Python's max(nan, x) returns nan), silently dropping
+    # trades. Treat missing/None sentiment as neutral (0.0).
+    if current_sentiment is None:
+        current_sentiment = 0.0
+    try:
+        if current_sentiment != current_sentiment:  # NaN check (math.isnan without the import)
+            current_sentiment = 0.0
+    except TypeError:
+        current_sentiment = 0.0
+
     base_amount = 0
     if trade_mode == 'FIXED':
         base_amount = fixed_trade_amount_usdt

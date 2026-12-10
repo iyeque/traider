@@ -1,0 +1,102 @@
+{
+  "generated_at": null,
+  "source": "re-tune 2026-12-08: grid_levels forced to 1; BNB removed; params re-tuned on 2026 data | 4th coin: ADAUSDT added (tuned, 1-level, +7.01% OOS / +2.75% final-15%)",
+  "symbols": {
+    "BTCUSDT": {
+      "params": {
+        "atr_period": 18,
+        "atr_trend_threshold": 0.02,
+        "breakout_rr_ratio": 3.0,
+        "grid_levels": 1,
+        "grid_step_percent": 1.0,
+        "grid_profit_target_percent": 1.0,
+        "grid_invalidation_percent": 3.5,
+        "risk_per_trade_percent": 5.0,
+        "sentiment_threshold_positive": 0.0,
+        "sentiment_threshold_negative": -0.2,
+        "volume_factor": 0.0,
+        "latency_seconds": 60,
+        "max_drawdown_percent": 20.0,
+        "max_trades": 0,
+        "sentiment_sizing_multiplier": 0.5,
+        "base_rsi_oversold": 38,
+        "base_rsi_overbought": 64,
+        "use_bollinger_bands": false,
+        "bb_window": 15,
+        "bb_window_dev": 1.5
+      }
+    },
+    "ETHUSDT": {
+      "params": {
+        "atr_period": 15,
+        "atr_trend_threshold": 0.02,
+        "breakout_rr_ratio": 3.5,
+        "grid_levels": 1,
+        "grid_step_percent": 1.0,
+        "grid_profit_target_percent": 1.5,
+        "grid_invalidation_percent": 4.0,
+        "risk_per_trade_percent": 5.0,
+        "sentiment_threshold_positive": 0.1,
+        "sentiment_threshold_negative": 0.0,
+        "volume_factor": 0.0,
+        "latency_seconds": 0,
+        "max_drawdown_percent": 20.0,
+        "max_trades": 200,
+        "sentiment_sizing_multiplier": 0.5,
+        "base_rsi_oversold": 34,
+        "base_rsi_overbought": 78,
+        "use_bollinger_bands": true,
+        "bb_window": 22,
+        "bb_window_dev": 2.0
+      }
+    },
+    "SOLUSDT": {
+      "params": {
+        "atr_period": 20,
+        "atr_trend_threshold": 0.02,
+        "breakout_rr_ratio": 2.0,
+        "grid_levels": 1,
+        "grid_step_percent": 1.0,
+        "grid_profit_target_percent": 1.5,
+        "grid_invalidation_percent": 1.0,
+        "risk_per_trade_percent": 5.0,
+        "sentiment_threshold_positive": 0.0,
+        "sentiment_threshold_negative": -0.2,
+        "volume_factor": 0.0,
+        "latency_seconds": 0,
+        "max_drawdown_percent": 20.0,
+        "max_trades": 200,
+        "sentiment_sizing_multiplier": 0.25,
+        "base_rsi_oversold": 24,
+        "base_rsi_overbought": 74,
+        "use_bollinger_bands": false,
+        "bb_window": 20,
+        "bb_window_dev": 2.0
+      }
+    },
+    "ADAUSDT": {
+      "params": {
+        "atr_period": 18,
+        "atr_trend_threshold": 0.03,
+        "breakout_rr_ratio": 2.0,
+        "grid_levels": 1,
+        "grid_step_percent": 2.0,
+        "grid_profit_target_percent": 2.5,
+        "grid_invalidation_percent": 4.0,
+        "risk_per_trade_percent": 5.0,
+        "sentiment_threshold_positive": 0.0,
+        "sentiment_threshold_negative": -0.1,
+        "volume_factor": 0.0,
+        "latency_seconds": 60,
+        "max_drawdown_percent": 10.0,
+        "max_trades": 200,
+        "sentiment_sizing_multiplier": 0.5,
+        "base_rsi_oversold": 23,
+        "base_rsi_overbought": 69,
+        "use_bollinger_bands": true,
+        "bb_window": 19,
+        "bb_window_dev": 2.5
+      }
+    }
+  }
+}
