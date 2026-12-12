@@ -11,4 +11,5 @@ export interface Env extends Cloudflare.Env {
   ADMIN_TOKEN?: string;           // guards the testnet order diagnostic route
   EXECUTOR_TOKEN?: string;        // shared secret for the Vercel executor
   VERCEL_EXECUTOR_URL?: string;   // permanent Vercel execution-plane URL
+  BOT_HEALTHZ_URL?: string;       // e.g. https://bot.enzonic.dev/healthz (keep-alive + liveness)
 }

@@ -26,7 +26,8 @@ export class TradingAccount extends Agent<Env, AccountState> {
     peakEquity: INITIAL_BALANCE, realizedPnl: 0, feesPaid: 0, wins: 0, losses: 0, tradeCount: 0,
     openPositions: [], recentTrades: [], equityHistory: [],
     sentiment: 0, fearGreed: 50, regime: "unknown", lastSignal: null,
-    lastTick: 0, ticks: 0, paused: false, halted: false, haltReason: null, lastError: null,
+    lastTick: 0, ticks: 0, botLastOk: 0, botLastStatus: "unknown", botLatencyMs: 0,
+        paused: false, halted: false, haltReason: null, lastError: null,
   };
 
   private pendingGrid: PendingGrid | null = null;
@@ -133,8 +134,37 @@ export class TradingAccount extends Agent<Env, AccountState> {
     return o;
   }
 
+  // probeBotHealth calls the external Go bot's /healthz (keep-alive + liveness).
+  // Non-fatal: failures are recorded in state and never throw. Returns true if 200.
+  private async probeBotHealth(): Promise<boolean> {
+    const url = this.env.BOT_HEALTHZ_URL;
+    if (!url) return false;
+    const start = Date.now();
+    try {
+      const res = await fetch(url, { method: "GET", signal: AbortSignal.timeout(5000) });
+      const latency = Date.now() - start;
+      const ok = res.ok;
+      this.setState({
+        botLastOk: ok ? Date.now() : this.state.botLastOk,
+        botLastStatus: ok ? "ok" : res.status === 503 ? "degraded" : "unreachable",
+        botLatencyMs: latency,
+      });
+      return ok;
+    } catch (e) {
+      this.setState({
+        botLastStatus: "unreachable",
+        botLatencyMs: Date.now() - start,
+      });
+      return false;
+    }
+  }
+
   // ---- the strategy cycle (port of main.py run_bot) ----
   async tick() {
+    // Keep-alive + liveness: probe the external bot's /healthz first so the DO
+    // tick also keeps the (free-tier) bot server awake and records its health.
+    // Non-fatal; failures are stored in state. Runs even when paused/halted.
+    await this.probeBotHealth();
     const s = this.state;
     if (!s.ready || s.paused) return;
     const cfg = s.config;

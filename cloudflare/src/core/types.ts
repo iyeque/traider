@@ -132,6 +132,10 @@ export interface AccountState {
   lastSignal: Signal;
   lastTick: number;
   ticks: number;
+  // Health of the external Go bot process (Enzonic/VPS) probed by the DO tick.
+  botLastOk: number;          // last epoch ms the bot /healthz returned 200
+  botLastStatus: string;      // "ok" | "degraded" | "unreachable" | "unknown"
+  botLatencyMs: number;       // last probe latency
   paused: boolean;
   halted: boolean;             // drawdown guard tripped
   haltReason: string | null;
