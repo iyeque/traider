@@ -14,6 +14,7 @@ Exit 0 = reachable + report generated; 1 = unreachable/unexpected.
 Zero trades is a valid state (see LIVE_VERIFICATION.md), not a failure.
 """
 import json
+import os
 import sys
 import urllib.request
 
@@ -68,6 +69,24 @@ def main():
               f"{str(d.get('lastSignal')):>11}  {err[:60]}{flag}")
 
     print()
+    # Optional: external Go bot /healthz (the keep-alive/liveness probe target).
+    healthz = os.environ.get("BOT_HEALTHZ_URL")
+    if healthz:
+        try:
+            t0 = __import__("time").time()
+            req = urllib.request.Request(healthz.split("?")[0], headers={
+                "Accept": "application/json",
+                "User-Agent": "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/120.0 Safari/537.36",
+            })
+            with urllib.request.urlopen(req, timeout=15) as r:
+                h = json.loads(r.read().decode())
+            lat = round((__import__("time").time() - t0) * 1000)
+            print(f"\nBot /healthz: {h} ({lat} ms)")
+        except Exception as e:
+            print(f"\nBot /healthz: UNREACHABLE ({e})")
+    else:
+        print("\n(BOT_HEALTHZ_URL not set; skipping bot health check)")
+
     if any_zero_trades:
         print(f"NOTE: {any_zero_trades}/{len(accounts)} account(s) show 0 trades.")
         print("This is EXPECTED and CORRECT when sentiment is below the threshold --")
