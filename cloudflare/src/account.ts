@@ -145,6 +145,7 @@ export class TradingAccount extends Agent<Env, AccountState> {
       const latency = Date.now() - start;
       const ok = res.ok;
       this.setState({
+        ...this.state,
         botLastOk: ok ? Date.now() : this.state.botLastOk,
         botLastStatus: ok ? "ok" : res.status === 503 ? "degraded" : "unreachable",
         botLatencyMs: latency,
@@ -152,6 +153,7 @@ export class TradingAccount extends Agent<Env, AccountState> {
       return ok;
     } catch (e) {
       this.setState({
+        ...this.state,
         botLastStatus: "unreachable",
         botLatencyMs: Date.now() - start,
       });
