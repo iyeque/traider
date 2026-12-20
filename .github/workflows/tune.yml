@@ -77,8 +77,8 @@ jobs:
         run: |
           python3 backtest/run_per_symbol.py \
             --symbols ${{ matrix.symbol }} \
-            --trials "${{ inputs.trials }}" \
-            --test-fraction "${{ inputs.test_fraction }}" \
+            --trials "${{ inputs.trials || '50' }}" \
+            --test-fraction "${{ inputs.test_fraction || '0.25' }}" \
             --out tune_${{ matrix.symbol }}.json
       - uses: actions/upload-artifact@v4
         with:
