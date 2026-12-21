@@ -36,7 +36,7 @@ from data_acquisition.fetch_historical_data import (
 # Keep that logger quiet — no secrets in cron logs.
 logging.getLogger("data_acquisition.fetch_historical_data").setLevel(logging.CRITICAL)
 
-SYMBOLS = ["BTCUSDT", "ETHUSDT", "SOLUSDT", "BNBUSDT"]
+SYMBOLS = ["BTCUSDT", "ETHUSDT", "SOLUSDT", "ADAUSDT"]
 KLINES_URL = "https://data-api.binance.vision/api/v3/klines"
 RSS_FEEDS = [
     "https://cointelegraph.com/rss",

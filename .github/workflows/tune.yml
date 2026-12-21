@@ -62,7 +62,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        symbol: [BTCUSDT, ETHUSDT, SOLUSDT, BNBUSDT]
+        symbol: [BTCUSDT, ETHUSDT, SOLUSDT, ADAUSDT]
     steps:
       - uses: actions/checkout@v4
         with:

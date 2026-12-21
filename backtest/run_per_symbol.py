@@ -34,7 +34,7 @@ from backtest import load_data, strategy_backtest
 optuna.logging.set_verbosity(optuna.logging.WARNING)
 logging.basicConfig(level=logging.WARNING, format="%(levelname)s %(message)s")
 
-SYMBOLS = ["BTCUSDT", "ETHUSDT", "SOLUSDT", "BNBUSDT"]
+SYMBOLS = ["BTCUSDT", "ETHUSDT", "SOLUSDT", "ADAUSDT"]
 STARTING_BALANCE = 10000.0
 
 
