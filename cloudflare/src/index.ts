@@ -38,6 +38,22 @@ export default {
       );
       return Response.json({ accounts: results, ts: Date.now() });
     }
+    if (url.pathname === "/api/control" && request.method === "POST") {
+      // Per-account pause/resume. Matches /api/overview (no separate token): the dashboard is
+      // an internal demo/testnet view (accounts are demo, no real keys). If this ever fronts
+      // real funds, require an admin token here.
+      try {
+        const body = await request.json() as { name?: string; action?: "pause" | "resume" };
+        if (!body.name || (body.action !== "pause" && body.action !== "resume")) {
+          return Response.json({ error: "name + action(pause|resume) required" }, { status: 400 });
+        }
+        const stub: any = await getAgentByName(env.TRADING_ACCOUNT, body.name);
+        const out = await (body.action === "pause" ? stub.pause() : stub.resume());
+        return Response.json({ name: body.name, action: body.action, ok: true, state: out });
+      } catch (e) {
+        return Response.json({ error: String(e instanceof Error ? e.message : e).slice(0, 180) }, { status: 400 });
+      }
+    }
     if (url.pathname === "/api/executor/intent" && request.method === "POST") {
       if (!env.EXECUTOR_TOKEN || request.headers.get("x-executor-token") !== env.EXECUTOR_TOKEN) {
         return Response.json({ error: "unauthorized" }, { status: 401 });

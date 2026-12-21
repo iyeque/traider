@@ -34,6 +34,17 @@ export default function App() {
     return () => clearInterval(id);
   }, [load]);
 
+  const control = useCallback(async (name: string, action: "pause" | "resume") => {
+    try {
+      const r = await fetch("/api/control", {
+        method: "POST", headers: { "content-type": "application/json" },
+        body: JSON.stringify({ name, action }),
+      });
+      if (!r.ok) throw new Error(`HTTP ${r.status}`);
+      load(); // refresh the overview after the control action
+    } catch (e) { console.error("control failed", e); }
+  }, [load]);
+
   const accounts = overview?.accounts ?? [];
   const live = accounts.filter((a) => a.state);
   const eq = live.reduce((s, a) => s + (a.state!.equity ?? 0), 0);
@@ -71,7 +82,7 @@ export default function App() {
         {ACCOUNTS.map((a) => {
           const entry = accounts.find((x) => x.name === a.name);
           const st = entry?.state ?? null;
-          return <AccountCard key={a.name} name={a.name} label={a.label} state={st} selected={selected === a.name} onSelect={() => setSelected(a.name)} />;
+          return <AccountCard key={a.name} name={a.name} label={a.label} state={st} selected={selected === a.name} onSelect={() => setSelected(a.name)} control={(action) => control(a.name, action)} />;
         })}
       </section>
 
@@ -86,14 +97,24 @@ export default function App() {
   );
 }
 
-function AccountCard({ name, label, state, selected, onSelect }: {
-  name: string; label: string; state: AccountState | null; selected: boolean; onSelect: () => void;
+function AccountCard({ name, label, state, selected, onSelect, control }: {
+  name: string; label: string; state: AccountState | null; selected: boolean; onSelect: () => void; control?: (action: "pause" | "resume") => Promise<void>;
 }) {
+  const [busy, setBusy] = useState(false);
+  const doControl = async (action: "pause" | "resume") => {
+    if (!control || busy) return;
+    setBusy(true);
+    try { await control(action); } finally { setBusy(false); }
+  };
   return (
     <div className={`card account ${selected ? "on" : ""}`} onClick={onSelect} style={{ cursor: "pointer" }}>
       <div className="acct-head">
         <strong>{label}</strong>
         <span className={`pill ${state ? "ok" : "warn"}`}>{state ? (state.paused ? "paused" : state.halted ? "halted" : "live") : "connecting"}</span>
+      </div>
+      <div className="sub" onClick={(e) => e.stopPropagation()} style={{ cursor: "default" }}>
+        <button className="mini" disabled={busy || !state} onClick={(e) => { e.stopPropagation(); doControl("resume"); }}>Start</button>
+        <button className="mini danger" disabled={busy || !state} onClick={(e) => { e.stopPropagation(); doControl("pause"); }}>Stop</button>
       </div>
       {!state ? <div className="empty">connecting…</div> : (
         <>

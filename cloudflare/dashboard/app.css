@@ -29,6 +29,11 @@ th { color: #8f96a8; font-weight: 500; font-size: .68rem; text-transform: upperc
 .controls button:hover { border-color: #4fd1c5; color: #4fd1c5; }
 .controls button.danger:hover { border-color: #e86a4a; color: #e86a4a; }
 .controls button:disabled { opacity: .5; cursor: wait; }
+.controls .mini, .card .mini { background: #1b2230; border: 1px solid #2c3648; color: #e8eaf0; padding: 4px 10px; border-radius: 6px; cursor: pointer; font-size: .72rem; margin-right: 6px; }
+.controls .mini:hover, .card .mini:hover { border-color: #4fd1c5; color: #4fd1c5; }
+.card .mini.danger:hover { border-color: #e86a4a; color: #e86a4a; }
+.card .mini:disabled { opacity: .4; cursor: not-allowed; }
+.controls .mini.danger:hover { border-color: #e86a4a; color: #e86a4a; }
 .config { margin-top: 12px; }
 .config label { font-size: .72rem; color: #8f96a8; display: flex; align-items: center; gap: 6px; }
 .config input[type="text"], .config input:not([type]) { background: #0d1119; border: 1px solid #232a38; color: #e8eaf0; border-radius: 6px; padding: 6px 8px; width: 70px; }
