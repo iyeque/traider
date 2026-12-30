@@ -69,8 +69,9 @@ def strategy_backtest(client: Client,
                       bb_window: int = None,
                       bb_window_dev: float = None,
                       sentiment_csv_file: Optional[str] = None, # New parameter for historical sentiment
-                      symbol: str = None # Pass symbol to get exchange info
-                     ):
+                      symbol: str = None, # Pass symbol to get exchange info
+                      skip_on_missing_sentiment: bool = False, # Treat missing sentiment as "do not enter" instead of neutral
+                      sentiment_gate: bool = False): # Mirror live isMarketSafe: block new entries when sentiment < threshold (manage open position)
     # Use centralized configuration with fallbacks to parameters
     starting_balance = starting_balance or config.get_float('BACKTEST_STARTING_BALANCE', 10000)
     fee_rate = fee_rate or config.get_float('BACKTEST_FEE_RATE', 0.001)
@@ -99,7 +100,9 @@ def strategy_backtest(client: Client,
     bb_window_dev = bb_window_dev or config.get_float('BB_WINDOW_DEV', 2.0)
     symbol = symbol or config.get('TRADE_SYMBOL', 'BTCUSDT')
     balance = starting_balance
-    peak_balance = starting_balance
+    # Track peak EQUITY (cash + open position value), not peak cash: deploying
+    # capital into an open position must not look like a drawdown.
+    peak_equity = starting_balance
     trade_log = []
     trade_count = 0
     
@@ -140,31 +143,37 @@ def strategy_backtest(client: Client,
         high_price = current_candle['high']
         low_price = current_candle['low']
 
-        # Update peak balance
-        peak_balance = max(peak_balance, balance)
+        # Compute equity = cash + open position market value, so deploying
+        # capital into a position is not mistaken for a drawdown.
+        position_qty = current_position['quantity']
+        position_value = position_qty * price if position_qty > 0 else 0.0
+        equity = balance + position_value
 
-        # Global Drawdown Check
-        if balance < peak_balance * (1 - max_drawdown_percent / 100):
-            logging.warning(f"🚨 GLOBAL DRAWDOWN HIT at {timestamp}: Balance {balance:.2f} dropped below {max_drawdown_percent}% of peak balance {peak_balance:.2f}. Stopping backtest.")
+        # Update peak equity
+        peak_equity = max(peak_equity, equity)
+
+        # Global Drawdown Check (on equity, not cash)
+        if equity < peak_equity * (1 - max_drawdown_percent / 100):
+            logging.warning(f"🚨 GLOBAL DRAWDOWN HIT at {timestamp}: Equity {equity:.2f} (cash {balance:.2f} + position {position_value:.2f}) dropped below {max_drawdown_percent}% of peak equity {peak_equity:.2f}. Stopping backtest.")
             # Simulate closing any open position before stopping
             if current_position['quantity'] > 0:
                 # Calculate dynamic slippage for final exit
                 slippage_amount = calculate_dynamic_slippage(current_position['quantity'], price, base_slippage_pct, volume_factor)
                 exit_price = price * (1 - slippage_amount) # Apply slippage on final exit
                 
-                # Apply step size and min notional checks for final exit
-                exit_quantity = format_quantity_sync(client, symbol, current_position['quantity'])
-                if float(exit_quantity) * exit_price < min_notional:
-                    logging.warning(f"Skipping final exit sell due to min notional at {timestamp}. Qty: {exit_quantity}, Price: {exit_price}")
-                    # If it can't meet min notional, assume position is stuck or closed at 0 for backtest simplicity
-                    balance = 0 # Effectively lost all capital
-                else:
-                    trade_value = float(exit_quantity) * exit_price
-                    fee = trade_value * fee_rate
-                    balance_before_trade = balance
-                    balance += (trade_value - fee)
-                    logging.debug(f"DEBUG: Global Drawdown Exit - Balance before: {balance_before_trade:.2f}, Trade value: {trade_value:.2f}, Fee: {fee:.2f}, Balance after: {balance:.2f}")
-                    trade_log.append({'type': 'global_drawdown_exit', 'price': exit_price, 'quantity': exit_quantity, 'balance': balance, 'timestamp': timestamp, 'profit_loss': (balance - starting_balance) if current_position['quantity'] == 0 else (balance - (current_position['quantity'] * current_position['entry_price']))})
+                # Sub-min-notional positions still have real market value in
+                # the live exchange (they can be sold/closed); do NOT declare
+                # total loss. Close at the actual price with fees and record
+                # the true drawdown instead.
+                exit_quantity = current_position['quantity']
+                trade_value = float(exit_quantity) * exit_price
+                fee = trade_value * fee_rate
+                balance += trade_value - fee
+                logging.warning(f"Forced sub-min-notional exit at {timestamp}: qty {exit_quantity}, price {exit_price:.6f}, value {trade_value:.4f}, fee {fee:.4f}")
+                trade_log.append({'type': 'global_drawdown_exit', 'price': exit_price, 'quantity': exit_quantity,
+                                  'balance': balance, 'timestamp': timestamp,
+                                  'profit_loss': balance - starting_balance})
+                max_drawdown = max(max_drawdown, (peak_balance - balance) / peak_balance * 100)
             
             # Calculate final profit/loss for metrics
             final_profit_loss = balance - starting_balance
@@ -176,7 +185,7 @@ def strategy_backtest(client: Client,
             avg_win = 0
             avg_loss = 0
 
-            return pd.DataFrame(trade_log), 0, {
+            return pd.DataFrame(trade_log), balance, {
                 'profit_factor': profit_factor,
                 'max_drawdown': max_drawdown,
                 'win_rate': win_rate,
@@ -196,7 +205,7 @@ def strategy_backtest(client: Client,
                 exit_quantity = format_quantity_sync(client, symbol, current_position['quantity'])
                 if float(exit_quantity) * exit_price < min_notional:
                     logging.warning(f"Skipping final exit sell due to min notional at {timestamp}. Qty: {exit_quantity}, Price: {exit_price}")
-                    balance = 0
+                    balance += current_position['quantity'] * exit_price
                 else:
                     trade_value = float(exit_quantity) * exit_price
                     fee = trade_value * fee_rate
@@ -237,8 +246,11 @@ def strategy_backtest(client: Client,
         execution_price = df.iloc[execution_candle_index]['open']
         execution_timestamp = df.iloc[execution_candle_index]['timestamp']
 
-        # Update max_drawdown
-        current_drawdown = (peak_balance - balance) / peak_balance * 100
+        # Update max_drawdown (on equity, consistent with the breaker)
+        _pos_qty = current_position['quantity']
+        _pos_val = _pos_qty * price if _pos_qty > 0 else 0.0
+        _equity = balance + _pos_val
+        current_drawdown = (peak_equity - _equity) / peak_equity * 100 if peak_equity > 0 else 0
         max_drawdown = max(max_drawdown, current_drawdown)
 
         # --- Get current sentiment ---
@@ -260,6 +272,30 @@ def strategy_backtest(client: Client,
                         current_sentiment = 0.0
                 else:
                     current_sentiment = 0.0 # Default to neutral if no sentiment data
+
+        # Guard: the sentiment source can have NaN scores. An NaN would
+        # propagate through calculate_trade_size() into a NaN order quantity.
+        # Policy: treat missing sentiment as neutral (0.0) by default; or skip
+        # new entries entirely if skip_on_missing_sentiment is enabled.
+        sentiment_missing = current_sentiment is None or pd.isna(current_sentiment)
+        if sentiment_missing and skip_on_missing_sentiment:
+            # Skip new entries on this candle, but still manage an open position
+            if current_position['quantity'] > 0:
+                pass  # fall through to position management below
+            else:
+                continue
+        if sentiment_missing:
+            current_sentiment = 0.0
+
+        # Live-mirroring entry gate: like isMarketSafe() in the Cloudflare worker
+        # (and the buy condition in generateSignal), refuse NEW entries when
+        # sentiment is below the positive threshold. An open position is still
+        # managed (falls through to the position-handling code below).
+        if sentiment_gate and not sentiment_missing and current_sentiment < sentiment_threshold_positive:
+            if current_position['quantity'] > 0:
+                pass  # manage open position
+            else:
+                continue
 
         # --- Grid Invalidation Check (from main.py) ---
         if current_position['strategy'] == 'grid' and current_position['quantity'] > 0:
@@ -394,6 +430,17 @@ def strategy_backtest(client: Client,
                     if total_quantity * avg_entry_price < min_notional:
                         logging.warning(f"Skipping grid buy due to min notional at {timestamp}. Qty: {total_quantity}, Price: {avg_entry_price}")
                         continue
+                    # Per-level min-notional (matches live bot/grid.py, which requires every
+                    # individual grid level to clear min_notional and the whole position to
+                    # be >= min_notional*levels). Without this the backtest would allow a
+                    # small grid the live platform rejects.
+                    per_level_usdt = amount_to_risk / grid_levels if grid_levels else 0
+                    if per_level_usdt < min_notional:
+                        logging.warning(
+                            f"Skipping grid buy: per-level notional \${per_level_usdt:.4f} < min_notional \${min_notional} "
+                            f"({grid_levels} levels x \${min_notional} = \${grid_levels*min_notional:.2f} needed, position \${amount_to_risk:.2f}) at {timestamp}."
+                        )
+                        continue
 
                     # Calculate dynamic slippage for entry
                     slippage_amount = calculate_dynamic_slippage(total_quantity, avg_entry_price, base_slippage_pct, volume_factor)
@@ -523,8 +570,14 @@ def strategy_backtest(client: Client,
         exit_quantity = format_quantity_sync(client, symbol, current_position['quantity'])
         if float(exit_quantity) * final_price < min_notional:
             logging.warning(f"Skipping final exit sell due to min notional at {df['timestamp'].iloc[-1]}. Qty: {exit_quantity}, Price: {final_price}")
-            # If it can't meet min notional, assume position is stuck or closed at 0 for backtest simplicity
-            balance = 0 # Effectively lost all capital
+            # The position is still open and below the exchange min-notional, so it
+            # cannot be sold in one order. Do NOT report 0: the position's market
+            # value is still our capital. Value it at the last price and flag that
+            # it is stuck (unsellable as a single order), so results are not
+            # silently read as total loss.
+            stuck_value = current_position['quantity'] * final_price
+            balance += stuck_value
+            logging.warning(f"Final position below min-notional; valuing stuck position at market ~${stuck_value:.2f} (balance now ${balance:.2f}).")
         else:
             trade_value = float(exit_quantity) * final_price
             fee = trade_value * fee_rate
