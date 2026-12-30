@@ -1,6 +1,6 @@
 {
-  "generated_at": "2026-12-29T15:20:57.500832+00:00",
-  "source": "2026-12-21 re-tune: 50 Optuna trials on _long data (4800 candles, 1200 OOS). PROMOTED: ETHUSDT, SOLUSDT. ADAUSDT provisional (high win/PF - confirm 2nd slice). BTCUSDT not promoted (OOS -0.24%, PF 0.99, max_trades=0 degenerate) - kept prior params. volume_factor ~1e-7 to 5e-6 (effectively no volume filter) and risk 10% are notable. Old source note superseded for ETH/SOL/ADA.",
+  "generated_at": "2026-12-30T14:30:48.985110+00:00",
+  "source": "2026-12-30 BTC re-tune (100 trials, long data): 25%-slice +84.08 (28 tr, 92.9% wr, PF 6.45) but 15%-slice -41.69 (60 tr, 63.3% wr, PF 0.86) -> NOT robust across slices; BTC stays on prior params (not promoted). ETH/SOL/ADA from 50-trial long run remain promoted (ADA slice-2 confirmed +71/PF 5.37). 2026-12-21 re-tune: 50 Optuna trials on _long data (4800 candles, 1200 OOS). PROMOTED: ETHUSDT, SOLUSDT. ADAUSDT provisional (high win/PF - confirm 2nd slice). BTCUSDT not promoted (OOS -0.24%, PF 0.99, max_trades=0 degenerate) - kept prior params. volume_factor ~1e-7 to 5e-6 (effectively no volume filter) and risk 10% are notable. Old source note superseded for ETH/SOL/ADA.",
   "symbols": {
     "BTCUSDT": {
       "params": {
